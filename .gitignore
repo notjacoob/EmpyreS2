@@ -1,0 +1,8 @@
+.idea
+build
+lib
+gradlew
+gradlew.bat
+settings.gradle
+.gradle
+gradle

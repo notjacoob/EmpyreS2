@@ -1,0 +1,48 @@
+plugins {
+    id 'java'
+    id 'com.github.johnrengelman.shadow' version '5.2.0'
+}
+
+group 'github.notjacobdev'
+version '1.0'
+
+repositories {
+    mavenCentral()
+    jcenter()
+    maven {
+        url = 'https://hub.spigotmc.org/nexus/content/repositories/snapshots/'
+
+        content {
+            includeGroup 'org.bukkit'
+            includeGroup 'org.spigotmc'
+        }
+    }
+    flatDir {
+        dirs 'lib'
+    }
+    maven { url 'https://nexus.scarsz.me/content/groups/public/' }
+    maven {
+        url 'https://nexus.vankka.dev/repository/maven-public/'
+    }
+    maven { url "https://repo.dmulloy2.net/nexus/repository/public/" }
+    maven { url "https://jitpack.io" }
+}
+sourceSets.main {
+    java.srcDir("src/")
+}
+dependencies {
+    compileOnly 'org.spigotmc:spigot-api:1.16.1-R0.1-SNAPSHOT'
+    implementation files('plugin.yml')
+    compileOnly 'com.discordsrv:discordsrv:1.19.1'
+    compileOnly 'me.vagdedes.spartan:SpartanAPI:360.3'
+    compileOnly 'dev.vankka:MCDiscordReserializer:3.0.1'
+    compileOnly group: "com.comphenix.protocol", name: "ProtocolLib", version: "4.5.0";
+    compileOnly group: "com.gitlab.ruany", name: "LiteBansAPI", version: "0.3.4"
+    compileOnly group: "com.github.MilkBowl", name: "VaultAPI", version: "1.7"
+    implementation group: 'com.h2database', name: 'h2', version: '1.4.200'
+}
+shadowJar {
+    sourceCompatibility = 1.8
+    targetCompatibility = 1.8
+    archiveFileName = "Empyre-${getVersion()}.jar"
+}
