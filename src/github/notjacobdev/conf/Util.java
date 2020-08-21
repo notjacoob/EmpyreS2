@@ -1,5 +1,10 @@
 package github.notjacobdev.conf;
 
+import net.md_5.bungee.api.chat.BaseComponent;
+import net.md_5.bungee.api.chat.ClickEvent;
+import net.md_5.bungee.api.chat.HoverEvent;
+import net.md_5.bungee.api.chat.TextComponent;
+import net.md_5.bungee.api.chat.hover.content.Text;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
@@ -32,6 +37,13 @@ public class Util {
     public static String encryptLocation(Location loc) {
         return loc.getWorld().getName() + ";" + loc.getX() + ";" + loc.getY() + ";" + loc.getZ() + ";" + loc.getYaw() + ";" + loc.getPitch();
 
+    }
+    public static BaseComponent generateLocationComponent(Location loc) {
+        TextComponent t = new TextComponent("^     (x" + loc.getX() + ",y" + loc.getY() + ",z" + loc.getZ() + "," + loc.getWorld().getName() + ")\n");
+        t.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new Text("Click to teleport")));
+        t.setColor(net.md_5.bungee.api.ChatColor.AQUA);
+        t.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/tp " + loc.getX() + " " + loc.getY() + " " + loc.getZ()));
+        return t;
     }
 
 }

@@ -5,6 +5,7 @@ import com.comphenix.protocol.ProtocolManager;
 import github.notjacobdev.commands.*;
 import github.notjacobdev.conf.BConfig;
 import github.notjacobdev.conf.Util;
+import github.notjacobdev.conf.sequel.Database;
 import github.notjacobdev.listener.BlockListener;
 import github.notjacobdev.listener.ExternalAPIListener;
 import github.notjacobdev.listener.MessageInterceptor;
@@ -47,6 +48,7 @@ public class Empyre extends JavaPlugin {
                 Boolean mk = f.mkdir();
             }
             config = new BConfig();
+            Database.get();
         });
         PacketHandler.initAll();
         Bukkit.getPluginManager().registerEvents(new PlayerListener(), this);

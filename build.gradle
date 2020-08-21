@@ -39,7 +39,7 @@ dependencies {
     compileOnly group: "com.comphenix.protocol", name: "ProtocolLib", version: "4.5.0";
     compileOnly group: "com.gitlab.ruany", name: "LiteBansAPI", version: "0.3.4"
     compileOnly group: "com.github.MilkBowl", name: "VaultAPI", version: "1.7"
-    implementation group: 'com.h2database', name: 'h2', version: '1.4.200'
+    implementation group: "org.ocpsoft.prettytime", name: "prettytime", version: "4.0.5.Final"
 }
 shadowJar {
     sourceCompatibility = 1.8
