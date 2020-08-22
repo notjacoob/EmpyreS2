@@ -6,10 +6,7 @@ import github.notjacobdev.commands.*;
 import github.notjacobdev.conf.BConfig;
 import github.notjacobdev.conf.Util;
 import github.notjacobdev.conf.sequel.Database;
-import github.notjacobdev.listener.BlockListener;
-import github.notjacobdev.listener.ExternalAPIListener;
-import github.notjacobdev.listener.MessageInterceptor;
-import github.notjacobdev.listener.PlayerListener;
+import github.notjacobdev.listener.*;
 import github.notjacobdev.protocol.ChatHandler;
 import github.notjacobdev.protocol.PacketHandler;
 import github.notjacobdev.schedule.AsyncTimedChecker;
@@ -58,7 +55,9 @@ public class Empyre extends JavaPlugin {
         getCommand("nothing").setExecutor(new WhyAmIAddingThis());
         getCommand("isendmessage").setExecutor(new InternalSendMessage());
         getCommand("broadcastinvite").setExecutor(new BroadcastInvite());
+        getCommand("resetcartographers").setExecutor(new ResetCartographers());
         getServer().getPluginManager().registerEvents(new BlockListener(), this);
+        getServer().getPluginManager().registerEvents(new CareerDisabler(), this);
         if (Bukkit.getPluginManager().getPlugin("Spartan") != null && Bukkit.getPluginManager().getPlugin("DiscordSRV") != null) {
             getServer().getPluginManager().registerEvents(new ExternalAPIListener(), this);
         }
@@ -66,6 +65,7 @@ public class Empyre extends JavaPlugin {
         if (checkChat()) {
             lateInit.runTaskLaterAsynchronously(this, 200L);
         }
+        checkVillagers.runTaskTimer(Empyre.getPlugin(), 3600L, 3600L);
     }
     public Chat getChathook() {
         return chathook;
@@ -113,5 +113,11 @@ public class Empyre extends JavaPlugin {
         }
         return false;
     }
+    private final BukkitRunnable checkVillagers = new BukkitRunnable() {
+        @Override
+        public void run() {
+            Util.resetCartographers();
+        }
+    };
 
 }

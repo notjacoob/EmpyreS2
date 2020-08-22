@@ -1,5 +1,6 @@
 package github.notjacobdev.conf;
 
+import github.notjacobdev.main.Empyre;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.HoverEvent;
@@ -9,6 +10,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Villager;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -44,6 +46,20 @@ public class Util {
         t.setColor(net.md_5.bungee.api.ChatColor.AQUA);
         t.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/tp " + loc.getX() + " " + loc.getY() + " " + loc.getZ()));
         return t;
+    }
+    public static void resetCartographers() {
+        Util.getThread().execute(() -> {
+            Bukkit.getWorlds().forEach(wld -> {
+                wld.getEntities().forEach(entity -> {
+                    if (entity instanceof Villager) {
+                        Villager e = (Villager) entity;
+                        if (e.getProfession() == Villager.Profession.CARTOGRAPHER) {
+                            Bukkit.getScheduler().runTask(Empyre.getPlugin(), () -> e.setProfession(Villager.Profession.NONE));
+                        }
+                    }
+                });
+            });
+        });
     }
 
 }
