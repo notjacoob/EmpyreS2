@@ -1,9 +1,18 @@
 package github.notjacobdev.commands;
 
 import github.notjacobdev.conf.ConfigFile;
+import github.notjacobdev.conf.Util;
 import github.notjacobdev.main.Empyre;
+import github.scarsz.discordsrv.DiscordSRV;
+import github.scarsz.discordsrv.dependencies.jda.api.Permission;
 import github.scarsz.discordsrv.dependencies.jda.api.events.message.guild.GuildMessageReceivedEvent;
 import github.scarsz.discordsrv.dependencies.jda.api.hooks.ListenerAdapter;
+import net.luckperms.api.LuckPerms;
+import net.luckperms.api.model.data.DataMutateResult;
+import net.luckperms.api.model.user.User;
+import net.luckperms.api.node.Node;
+import org.bukkit.Bukkit;
+import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import javax.annotation.Nonnull;
@@ -11,7 +20,7 @@ import java.io.*;
 import java.util.*;
 
 public class DiscordCommands extends ListenerAdapter {
-
+    public static final List<User> silent = new ArrayList<>();
     private final List<String> loaded = new ArrayList<>();
     private final BukkitRunnable autosave = new BukkitRunnable() {
         @Override
@@ -89,6 +98,43 @@ public class DiscordCommands extends ListenerAdapter {
                 } else {
                     event.getChannel().sendMessage("Invalid subcommand...").queue();
 
+                }
+            } else if (command.equalsIgnoreCase("silent")) {
+                if (event.getMember().hasPermission(Permission.MESSAGE_MANAGE)) {
+                    if (Util.checkPlugin("LuckPerms") && Util.checkPlugin("DiscordSRV")) {
+                        UUID id = DiscordSRV.getPlugin().getAccountLinkManager().getUuid(event.getAuthor().getId());
+                        RegisteredServiceProvider<LuckPerms> lp = Bukkit.getServicesManager().getRegistration(LuckPerms.class);
+                        if (lp != null && id != null) {
+                            lp.getProvider().getUserManager().loadUser(id).thenAccept(luckpermsUser -> {
+                                if (luckpermsUser != null) {
+                                    DataMutateResult result = luckpermsUser.data().add(Node.builder("essentials.silentjoin").value(true).build());
+                                    DataMutateResult result2 = luckpermsUser.data().add(Node.builder("essentials.silentleave").value(true).build());
+                                    silent.add(luckpermsUser);
+                                    lp.getProvider().getUserManager().saveUser(luckpermsUser).thenRun(() -> {
+                                        if (result.wasSuccessful() && result2.wasSuccessful()) {
+                                            event.getChannel().sendMessage("Operation completed successfully!").queue();
+                                            Bukkit.getScheduler().runTaskLater(Empyre.getPlugin(), () -> {
+                                                luckpermsUser.data().add(Node.builder("essentials.silentjoin").value(false).build());
+                                                luckpermsUser.data().add(Node.builder("essentials.silentleave").value(false).build());
+                                                lp.getProvider().getUserManager().saveUser(luckpermsUser);
+                                                silent.remove(luckpermsUser);
+                                            }, 6000);
+                                        } else {
+                                            event.getChannel().sendMessage("Could not complete operation successfully").queue();
+                                        }
+                                    });
+                                } else {
+                                    event.getChannel().sendMessage("Could not find luckperms data for you").queue();
+                                }
+                            });
+                        } else {
+                            event.getChannel().sendMessage("Exception executing that").queue();
+                        }
+                    } else {
+                        event.getChannel().sendMessage("Don't have needed dependencies").queue();
+                    }
+                } else {
+                    event.getChannel().sendMessage("You don't have permission").queue();
                 }
             }
         }

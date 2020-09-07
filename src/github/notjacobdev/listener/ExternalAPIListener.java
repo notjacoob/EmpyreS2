@@ -1,6 +1,7 @@
 package github.notjacobdev.listener;
 
 
+import github.notjacobdev.conf.Util;
 import github.notjacobdev.main.Empyre;
 import github.scarsz.discordsrv.DiscordSRV;
 import github.scarsz.discordsrv.api.Subscribe;
@@ -20,7 +21,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class ExternalAPIListener implements Listener {
-    private Map<Player, Long> lastPost = new HashMap<>();
+    private final Map<Player, Long> lastPost = new HashMap<>();
 
     static class ViolationMessageData {
         PlayerViolationEvent event;
@@ -34,11 +35,11 @@ public class ExternalAPIListener implements Listener {
         }
     }
 
-    private List<ViolationMessageData> data = new ArrayList<>();
+    private final List<ViolationMessageData> data = new ArrayList<>();
 
     @Subscribe
     public void accountsLinked(AccountLinkedEvent event) {
-        if (checkPlugin("DiscordSRV")) {
+        if (Util.checkPlugin("DiscordSRV")) {
             TextChannel ch = DiscordSRV.getPlugin().getDestinationTextChannelForGameChannelName("logs");
             if (ch != null) {
                 ch.sendMessage(event.getPlayer().getName() + "Linked discord (discord uid " + event.getUser().getId() + ", tag " + event.getUser().getAsTag() + ")").queue();
@@ -48,7 +49,7 @@ public class ExternalAPIListener implements Listener {
 
     @Subscribe
     public void accountsUnlinked(AccountUnlinkedEvent event) {
-        if (checkPlugin("DiscordSRV")) {
+        if (Util.checkPlugin("DiscordSRV")) {
             TextChannel ch = DiscordSRV.getPlugin().getDestinationTextChannelForGameChannelName("logs");
             if (ch != null) {
                 ch.sendMessage(event.getPlayer().getName() + "Linked discord (discord uid " + event.getDiscordUser().getId() + ", tag " + event.getDiscordUser().getAsTag() + ")").queue();
@@ -58,7 +59,7 @@ public class ExternalAPIListener implements Listener {
     private final Map<Player, Enums.HackType> sentFor = new HashMap<>();
     @EventHandler
     public void on(PlayerViolationEvent event) {
-        if (checkPlugin("Spartan") && checkPlugin("DiscordSRV")) {
+        if (Util.checkPlugin("Spartan") && Util.checkPlugin("DiscordSRV")) {
             if (event.getViolation() >= 5) {
                 TextChannel ch = DiscordSRV.getPlugin().getDestinationTextChannelForGameChannelName("anticheat-logs");
                 if (ch != null) {
@@ -93,10 +94,6 @@ public class ExternalAPIListener implements Listener {
             });
         }
     };
-
-    private boolean checkPlugin(String name) {
-        return Bukkit.getPluginManager().getPlugin(name) != null;
-    }
 
     {
         runnable.runTaskTimer(Empyre.getPlugin(), 5L, 5L);

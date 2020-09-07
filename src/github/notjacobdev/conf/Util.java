@@ -12,6 +12,9 @@ import org.bukkit.Location;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Villager;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -61,5 +64,9 @@ public class Util {
             });
         });
     }
+    public static boolean checkPlugin(String name) {
+        return Bukkit.getPluginManager().getPlugin(name) != null;
+    }
+
 
 }

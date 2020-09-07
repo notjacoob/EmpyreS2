@@ -11,6 +11,8 @@ import github.notjacobdev.protocol.ChatHandler;
 import github.notjacobdev.protocol.PacketHandler;
 import github.notjacobdev.schedule.AsyncTimedChecker;
 import github.scarsz.discordsrv.DiscordSRV;
+import net.luckperms.api.LuckPerms;
+import net.luckperms.api.node.Node;
 import net.md_5.bungee.api.ChatColor;
 import net.md_5.bungee.api.chat.*;
 import net.md_5.bungee.api.chat.hover.content.Text;
@@ -21,15 +23,16 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.io.File;
+import java.util.Random;
 
 public class Empyre extends JavaPlugin {
     private static Empyre blocker;
     private static BConfig config;
     private Chat chathook;
     private ChatHandler internal;
-    private MessageInterceptor chatLogs = new MessageInterceptor();
+    private final MessageInterceptor chatLogs = new MessageInterceptor();
     private ProtocolManager protocol;
-    private BukkitRunnable lateInit = new BukkitRunnable() {
+    private final BukkitRunnable lateInit = new BukkitRunnable() {
         @Override
         public void run() {
             DiscordSRV.getPlugin().getJda().addEventListener(new DiscordCommands());
@@ -50,14 +53,15 @@ public class Empyre extends JavaPlugin {
         PacketHandler.initAll();
         Bukkit.getPluginManager().registerEvents(new PlayerListener(), this);
         new AsyncTimedChecker();
-        setupComp();
         new BarrierBlockerCmd(this);
         getCommand("nothing").setExecutor(new WhyAmIAddingThis());
         getCommand("isendmessage").setExecutor(new InternalSendMessage());
-        getCommand("broadcastinvite").setExecutor(new BroadcastInvite());
         getCommand("resetcartographers").setExecutor(new ResetCartographers());
+        getCommand("changenear").setExecutor(new ChangeNear());
+        getCommand("changenear").setTabCompleter(new ChangeNear.Tab());
         getServer().getPluginManager().registerEvents(new BlockListener(), this);
         getServer().getPluginManager().registerEvents(new CareerDisabler(), this);
+        getServer().getPluginManager().registerEvents(new EntityListener(), this);
         if (Bukkit.getPluginManager().getPlugin("Spartan") != null && Bukkit.getPluginManager().getPlugin("DiscordSRV") != null) {
             getServer().getPluginManager().registerEvents(new ExternalAPIListener(), this);
         }
@@ -77,22 +81,21 @@ public class Empyre extends JavaPlugin {
     public static BConfig getPluginConfig() {
         return config;
     }
-    private final BaseComponent alertsComponent = new TextComponent("[System Alerts] ");
-    private final BaseComponent baseDiscordComponent = new TextComponent("We have a discord! Join it at ");
-    private final BaseComponent discordComponent = new TextComponent("https://discord.gg/zAMCmC9");
-    private void setupComp() {
-        alertsComponent.setColor(ChatColor.DARK_GRAY);
-        baseDiscordComponent.setColor(ChatColor.GOLD);
-        discordComponent.setColor(ChatColor.RED);
-        discordComponent.setBold(true);
-        discordComponent.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://discord.gg/zAMCmC9"));
-        discordComponent.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new Text("Click here to join our discord!")));
+
+    public enum Alerts {
+        HaveDiscord(false, "&6We have a discord! Join it at &b&lhttps://discord.gg/zAMCmC9"),
+        LinkRewards(false, "&9You can get $5000 ingame money for linking! Just do &b&l/discord link &r&9and dm our bot the code it gives you."),
+        BugSuggestion(true, "&cBug reports and suggestions can be reported by running &b&l=open &r&cin our discord!"),
+        Report(true, "&aYou can report someone by doing &b&l?modhelp (reason) &r&ain our discord!");
+        final boolean canBeLinked;
+        final String message;
+        Alerts(boolean canBeLinked, String text) {
+            this.canBeLinked=canBeLinked; this.message = text;
+        }
     }
+
     public ProtocolManager getProtocol() {
         return protocol;
-    }
-    public void broadcastInvite() {
-        Bukkit.spigot().broadcast(alertsComponent, baseDiscordComponent, discordComponent);
     }
     public MessageInterceptor getChatLogsHandler() {
         return chatLogs;
@@ -100,7 +103,15 @@ public class Empyre extends JavaPlugin {
     private final BukkitRunnable discordInviteBroadcast = new BukkitRunnable() {
         @Override
         public void run() {
-            broadcastInvite();
+            Random r = new Random();
+            Alerts a = Alerts.values()[r.nextInt(4)];
+            Bukkit.getOnlinePlayers().forEach(p -> {
+                if (a.canBeLinked) {
+                    p.sendMessage(Util.cl("&8[System Alerts] " + a.message));
+                } else if (DiscordSRV.getPlugin().getAccountLinkManager().getDiscordId(p.getUniqueId()) == null) {
+                    p.sendMessage(Util.cl("&8[System Alerts] " + a.message));
+                }
+            });
         }
     };
     private boolean checkChat() {
@@ -119,5 +130,20 @@ public class Empyre extends JavaPlugin {
             Util.resetCartographers();
         }
     };
-
+    public void onDisable() {
+        if (Util.checkPlugin("LuckPerms")) {
+            RegisteredServiceProvider<LuckPerms> lp = Bukkit.getServicesManager().getRegistration(LuckPerms.class);
+            if (lp != null) {
+                DiscordCommands.silent.forEach(user -> {
+                    if (user.getNodes().contains(Node.builder("essentials.silentjoin").value(true).build())) {
+                        user.data().add(Node.builder("essentials.silentjoin").value(false).build());
+                    }
+                    if (user.getNodes().contains(Node.builder("essentials.silentleave").value(true).build())) {
+                        user.data().add(Node.builder("essentials.silentleave").value(false).build());
+                    }
+                    lp.getProvider().getUserManager().saveUser(user);
+                });
+            }
+        }
+    }
 }

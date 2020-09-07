@@ -17,3 +17,5 @@ commands:
     description: broadcast discord invite manually
   resetcartographers:
     description: unset careers of all loaded cartographers
+  changenear:
+    description: Change villagers within 10 block's careers (for testing purposes only)
