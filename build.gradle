@@ -3,7 +3,7 @@ plugins {
     id 'com.github.johnrengelman.shadow' version '5.2.0'
 }
 
-group 'github.notjacobdev'
+group 'io.empyre'
 version '1.0'
 
 repositories {
@@ -24,16 +24,31 @@ repositories {
     maven {
         url 'https://nexus.vankka.dev/repository/maven-public/'
     }
+    maven {
+        url 'https://ci.ender.zone/plugin/repository/everything/'
+    }
     maven { url "https://repo.dmulloy2.net/nexus/repository/public/" }
     maven { url "https://jitpack.io" }
+    maven {
+        url 'https://papermc.io/repo/repository/maven-public/'
+    }
+    maven { url = 'https://oss.sonatype.org/content/repositories/snapshots' }
+    maven { url = 'https://hub.spigotmc.org/nexus/content/repositories/snapshots/' }
 }
 sourceSets.main {
     java.srcDir("src/")
 }
 dependencies {
-    compileOnly 'org.spigotmc:spigot-api:1.16.1-R0.1-SNAPSHOT'
+    compileOnly 'com.destroystokyo.paper:paper-api:1.16.3-R0.1-SNAPSHOT'
+    compileOnly 'net.scaredlabyrinth.phaed.simpleclans:SimpleClans:2.14.3'
+    compileOnly 'org.spigotmc:spigot-api:1.16.4-R0.1-SNAPSHOT'
     implementation files('plugin.yml')
-    compileOnly 'com.discordsrv:discordsrv:1.19.1'
+    compile 'net.kyori:adventure-api:4.1.0'
+    compile 'net.kyori:adventure-platform-bukkit:4.0.0-SNAPSHOT'
+    compileOnly 'com.discordsrv:discordsrv:1.20.0'
+    compileOnly('net.ess3:EssentialsX:2.18.1') {
+        exclude group: 'io.papermc'
+    }
     compileOnly 'me.vagdedes.spartan:SpartanAPI:360.3'
     compileOnly 'dev.vankka:MCDiscordReserializer:3.0.1'
     compileOnly group: "com.comphenix.protocol", name: "ProtocolLib", version: "4.5.0";

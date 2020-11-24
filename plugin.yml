@@ -2,8 +2,8 @@ name: Empyre
 version: '1.0'
 api-version: 1.13
 author: notjacob
-main: github.notjacobdev.main.Empyre
-depend: [DiscordSRV, ProtocolLib, Vault]
+main: io.empyre.main.Empyre
+depend: [DiscordSRV, ProtocolLib, Vault, LuckPerms]
 softdepend: [Spartan, LiteBans]
 commands:
   barrierblocker:
@@ -19,3 +19,12 @@ commands:
     description: unset careers of all loaded cartographers
   changenear:
     description: Change villagers within 10 block's careers (for testing purposes only)
+  fake:
+    description: Broadcast fake join message
+  givepants:
+    description: test command
+  setimmortal:
+    description: set an entity as immortal
+    aliases: ["si"]
+  badomen:
+    description: adds bad omen buff as it doesn't generate normally
