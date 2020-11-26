@@ -1,8 +1,13 @@
 package io.empyre.commands;
 
+import io.empyre.Components;
 import io.empyre.conf.BConfig;
 import io.empyre.conf.Util;
 import io.empyre.main.Empyre;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.text.TextComponent;
+import net.kyori.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -13,6 +18,7 @@ import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import static io.empyre.main.Empyre.getPlugin;
 
 import static io.empyre.conf.Util.cl;
 
@@ -33,27 +39,27 @@ public class BarrierBlockerCmd implements CommandExecutor {
             }
         } else if (args.length == 1 && args[0].equalsIgnoreCase("toggle")) {
             if (sender.hasPermission("barrierblocker.toggle")) {
-                sender.sendMessage(cl(Empyre.getPluginConfig().get(BConfig.Node.PREFIX) + "&6Loading..."));
+                Empyre.getPlugin().getAudiences().sender(sender).sendMessage(Component.text("Loading").color(NamedTextColor.GOLD));
                 Empyre.getPluginConfig().set(BConfig.Node.ENABLED, Util.boolReverse(Empyre.getPluginConfig().get(BConfig.Node.ENABLED)));
                 Bukkit.getScheduler().scheduleSyncDelayedTask(pl, () -> {
                     String t = Empyre.getPluginConfig().get(BConfig.Node.ENABLED);
-                    sender.sendMessage(cl(Empyre.getPluginConfig().get(BConfig.Node.PREFIX) + "&6Plugin " + (t.equals("true") ? "enabled!" : "disabled!")));
+                    Empyre.getPlugin().getAudiences().sender(sender).sendMessage(Component.text("Plugin " + (t.equals("true") ? "enabled!" : "disabled!")).color(NamedTextColor.GOLD));
                 }, 2L);
             } else {
-                sender.sendMessage(cl("&cYou don't have permission to execute this command"));
+                Empyre.getPlugin().getAudiences().sender(sender).sendMessage(Components.NOPERMISSION);
             }
         } else if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
             if (sender.hasPermission("barrierblocker.reload")) {
                 Empyre.getPluginConfig().reload();
-                sender.sendMessage(cl(Empyre.getPluginConfig().get(BConfig.Node.PREFIX) + "&6reloaded!"));
+                getPlugin().getAudiences().sender(sender).sendMessage(Component.text("Reloaded!").color(NamedTextColor.GOLD));
             } else {
-                sender.sendMessage(cl("&cYou don't have permission to execute this command"));
+                getPlugin().getAudiences().sender(sender).sendMessage(Components.NOPERMISSION);
             }
         } else {
             if (sender.hasPermission("barrierblocker.reload") || sender.hasPermission("barrierblocker.toggle")) {
-                sender.sendMessage(cl("&c/barrierblocker [toggle/reload]"));
+                getPlugin().getAudiences().sender(sender).sendMessage(Component.text("/barrierblocker [toggle/reload]").color(NamedTextColor.RED));
             } else {
-                sender.sendMessage(cl("&cYou don't have permission to execute this command"));
+                getPlugin().getAudiences().sender(sender).sendMessage(Components.NOPERMISSION);
             }
         }
         return true;

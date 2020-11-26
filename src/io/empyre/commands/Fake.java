@@ -2,7 +2,11 @@ package io.empyre.commands;
 
 import com.earth2me.essentials.Essentials;
 import com.earth2me.essentials.User;
+import io.empyre.Components;
 import io.empyre.conf.Util;
+import io.empyre.main.Empyre;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -26,14 +30,14 @@ public class Fake implements CommandExecutor {
                         Essentials ess = Essentials.getPlugin(Essentials.class);
                         User u = ess.getUser(((Player) sender).getUniqueId());
                         u.setVanished(!u.isVanished());
-                        sender.sendMessage(Util.cl("&8" + (u.isVanished() ? "v" : "unv") + "anished you."));
+                        Empyre.getPlugin().getAudiences().sender(sender).sendMessage(Component.text((u.isVanished() ? "V" : "Unv") + "anished you").color(NamedTextColor.DARK_GRAY));
                     } else {
-                        sender.sendMessage(Util.cl("&cEssentials is not installed"));
+                        Empyre.getPlugin().getAudiences().sender(sender).sendMessage(Component.text("Essentials is not installed!").color(NamedTextColor.RED));
                     }
                 }
             }
         } else {
-            sender.sendMessage(Util.cl("&cYou can't do that"));
+            Empyre.getPlugin().getAudiences().sender(sender).sendMessage(Components.NOPERMISSION);
         }
         return true;
     }

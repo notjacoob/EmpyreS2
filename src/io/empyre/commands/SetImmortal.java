@@ -1,7 +1,11 @@
 package io.empyre.commands;
 
+import io.empyre.Components;
 import io.empyre.Keys;
 import io.empyre.conf.Util;
+import io.empyre.main.Empyre;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -27,22 +31,22 @@ public class SetImmortal implements TabExecutor {
                         if (!(e instanceof HumanEntity)) {
                             try {
                                 e.getPersistentDataContainer().set(Keys.immortalKey, PersistentDataType.SHORT, set ? (short) 1 : (short) 0);
-                                sender.sendMessage(Util.cl("&bEntity " + e.getName() + "'s immortal status set to " + set + "!"));
+                                Empyre.getPlugin().getAudiences().sender(sender).sendMessage(Component.text("Entity " + e.getName() + "'s immortal status set to " + set + "!").color(NamedTextColor.AQUA));
                             } catch (NullPointerException ex) {
-                                sender.sendMessage(Util.cl("&cCannot apply NBT data to that entity"));
+                                Empyre.getPlugin().getAudiences().sender(sender).sendMessage(Component.text("Cannot apply NBT data to that entity").color(NamedTextColor.RED));
                             }
                         } else {
-                            sender.sendMessage(Util.cl("&cCannot immortalize a HumanEntity"));
+                            Empyre.getPlugin().getAudiences().sender(sender).sendMessage(Component.text("You can't immortalize a human!").color(NamedTextColor.RED));
                         }
                     }
                 } else {
-                    sender.sendMessage(Util.cl("&cYou aren't looking at an entity!"));
+                    Empyre.getPlugin().getAudiences().sender(sender).sendMessage(Component.text("You aren't looking at an entity!").color(NamedTextColor.RED));
                 }
             } else {
-                sender.sendMessage(Util.cl("&cYou don't have permission"));
+                Empyre.getPlugin().getAudiences().sender(sender).sendMessage(Components.NOPERMISSION);
             }
         } else {
-            sender.sendMessage("This command must be run in game");
+            Empyre.getPlugin().getAudiences().sender(sender).sendMessage(Components.NOCONSOLE);
         }
         return true;
     }

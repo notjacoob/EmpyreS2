@@ -1,6 +1,10 @@
 package io.empyre.commands;
 
 import io.empyre.conf.Util;
+import io.empyre.main.Empyre;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.md_5.bungee.api.ChatColor;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.ClickEvent;
@@ -18,14 +22,8 @@ public class WhyAmIAddingThis implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (sender instanceof Player) {
-            BaseComponent comp = new TextComponent("This command does ");
-            BaseComponent comp2 = new TextComponent("nothing");
-            comp.setColor(ChatColor.GRAY);
-            comp2.setColor(ChatColor.GRAY);
-            comp2.setBold(true);
-            comp2.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/isendmessage"));
-            comp2.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new Text("Click me to do nothing")));
-            sender.spigot().sendMessage(comp, comp2);
+            final Component c = Component.text("This command does ").color(NamedTextColor.GRAY).append(Component.text("nothing").color(NamedTextColor.GRAY).decorate(TextDecoration.BOLD));
+            Empyre.getPlugin().getAudiences().sender(sender).sendMessage(c);
         } else {
             sender.sendMessage(Util.cl("&6Even in console, this does nothing"));
         }

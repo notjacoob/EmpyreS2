@@ -4,7 +4,7 @@ api-version: 1.13
 author: notjacob
 main: io.empyre.main.Empyre
 depend: [DiscordSRV, ProtocolLib, Vault, LuckPerms]
-softdepend: [Spartan, LiteBans]
+softdepend: [Spartan, LiteBans, SimpleClans]
 commands:
   barrierblocker:
     description: Main command for barrier blocker plugin
@@ -13,6 +13,8 @@ commands:
     description: nothing
   isendmessage:
     description: content for nothing
+  clanalert:
+    description: send an admin message to a clan
   broadcastinvite:
     description: broadcast discord invite manually
   resetcartographers:

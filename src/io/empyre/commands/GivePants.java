@@ -1,7 +1,11 @@
 package io.empyre.commands;
 
+import io.empyre.Components;
 import io.empyre.CustomItems;
 import io.empyre.conf.Util;
+import io.empyre.main.Empyre;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -29,13 +33,13 @@ public class GivePants implements TabExecutor {
                 }
                 boolean a = ((Player) sender).getInventory().addItem(stack).size() > 0;
                 if (a) {
-                    sender.sendMessage(Util.cl("&cYour inventory was full!"));
+                    Empyre.getPlugin().getAudiences().sender(sender).sendMessage(Component.text("Your inventory was full!").color(NamedTextColor.RED));
                 }
             } else {
-                sender.sendMessage(Util.cl("&cYou don't have permission! This command require empyre.givepants"));
+                Empyre.getPlugin().getAudiences().sender(sender).sendMessage(Components.NOPERMISSION);
             }
         } else {
-            sender.sendMessage(Util.cl("&cConsole can't execute this"));
+            Empyre.getPlugin().getAudiences().sender(sender).sendMessage(Components.NOCONSOLE);
         }
         return true;
     }

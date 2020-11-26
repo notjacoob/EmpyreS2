@@ -66,6 +66,7 @@ public class Empyre extends JavaPlugin {
         getCommand("changenear").setTabCompleter(new ChangeNear.Tab());
         getCommand("fake").setExecutor(new Fake());
         getCommand("fake").setTabCompleter(new Fake.Tab());
+        getCommand("clanalert").setExecutor(new ClanAlert());
         getCommand("setimmortal").setExecutor(new SetImmortal());
         getCommand("badomen").setExecutor(new BadOmen());
         getCommand("givepants").setExecutor(new GivePants());
@@ -73,6 +74,7 @@ public class Empyre extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new CareerDisabler(), this);
         getServer().getPluginManager().registerEvents(new EntityListener(), this);
         if (Bukkit.getPluginManager().getPlugin("Spartan") != null && Bukkit.getPluginManager().getPlugin("DiscordSRV") != null) {
+            System.out.println(Bukkit.getPluginManager().isPluginEnabled("Empyre"));
             getServer().getPluginManager().registerEvents(new ExternalAPIListener(), this);
         }
         discordInviteBroadcast.runTaskTimer(this, 0L, 6000L);

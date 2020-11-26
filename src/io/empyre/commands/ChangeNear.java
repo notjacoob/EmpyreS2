@@ -1,6 +1,10 @@
 package io.empyre.commands;
 
+import io.empyre.Components;
 import io.empyre.conf.Util;
+import io.empyre.main.Empyre;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -33,18 +37,18 @@ public class ChangeNear implements CommandExecutor {
                                  num.getAndIncrement();
                              }
                          });
-                         sender.sendMessage(Util.cl("&6Changed " + num.get() + " villagers"));
+                         Empyre.getPlugin().getAudiences().sender(sender).sendMessage(Component.text("Changed " + num.get() + " villagers!").color(NamedTextColor.GOLD));
                      } catch (IllegalArgumentException ex) {
-                         sender.sendMessage(Util.cl("&cNo such profession"));
+                         Empyre.getPlugin().getAudiences().sender(sender).sendMessage(Component.text("No such profession").color(NamedTextColor.RED));
                      }
                  } else {
-                     sender.sendMessage(Util.cl("&cPlease input a profession"));
+                     Empyre.getPlugin().getAudiences().sender(sender).sendMessage(Component.text("Please input a profession").color(NamedTextColor.RED));
                  }
              } else {
-                 sender.sendMessage(Util.cl("&cThis command can only be run ingame"));
+                 Empyre.getPlugin().getAudiences().sender(sender).sendMessage(Component.text("This command can only be run ingame").color(NamedTextColor.RED));
              }
          } else {
-             sender.sendMessage(Util.cl("&cYou don't have permission to do that"));
+             Empyre.getPlugin().getAudiences().sender(sender).sendMessage(Components.NOPERMISSION);
          }
          return true;
     }

@@ -1,15 +1,16 @@
 package io.empyre.listener;
 
 
-import io.empyre.conf.Util;
-import io.empyre.main.Empyre;
 import github.scarsz.discordsrv.DiscordSRV;
 import github.scarsz.discordsrv.api.Subscribe;
 import github.scarsz.discordsrv.api.events.AccountLinkedEvent;
 import github.scarsz.discordsrv.api.events.AccountUnlinkedEvent;
 import github.scarsz.discordsrv.dependencies.jda.api.EmbedBuilder;
 import github.scarsz.discordsrv.dependencies.jda.api.entities.TextChannel;
+import io.empyre.conf.Util;
+import io.empyre.main.Empyre;
 import me.vagdedes.spartan.api.PlayerViolationEvent;
+import net.sacredlabyrinth.phaed.simpleclans.ClanPlayer;
 import net.sacredlabyrinth.phaed.simpleclans.events.ChatEvent;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -23,7 +24,6 @@ import java.util.Map;
 
 public class ExternalAPIListener implements Listener {
     private final Map<Player, Long> lastPost = new HashMap<>();
-
     static class ViolationMessageData {
         PlayerViolationEvent event;
         final Long reportedAt;
@@ -35,6 +35,8 @@ public class ExternalAPIListener implements Listener {
             messageId = msgId;
         }
     }
+
+
 
     private final List<ViolationMessageData> data = new ArrayList<>();
 
@@ -62,10 +64,16 @@ public class ExternalAPIListener implements Listener {
         if (Util.checkPlugin("DiscordSRV")) {
             TextChannel ch = DiscordSRV.getPlugin().getDestinationTextChannelForGameChannelName("global");
             if (ch != null) {
+                ClanPlayer name = ev.getSender();
                 ch.sendMessage("**Clan Chat: **[" + ev.getSender().getClan().getTag() + "] <" + ev.getSender().getCleanName() + "> " + ev.getMessage()).queue();
             }
         }
     }
+    //@EventHandler
+    //public void on(ChatEvent ev) {
+     //   ConsoleClanChatEvent event = new ConsoleClanChatEvent(ev.getSender(), ev.getReceivers(), ev.getMessage());
+     //   ev.callEvent();
+    //}
     @EventHandler
     public void on(PlayerViolationEvent event) {
         if (Util.checkPlugin("Spartan") && Util.checkPlugin("DiscordSRV")) {
@@ -86,6 +94,27 @@ public class ExternalAPIListener implements Listener {
             }
         }
     }
+    //@EventHandler
+    //public void on(AsyncStaffChatEvent ev) {
+    //    if (Util.checkPlugin("DiscordSRV")) {
+    //        TextChannel ch = DiscordSRV.getPlugin().getDestinationTextChannelForGameChannelName("global");
+    //        if (ch != null) {
+    //            ch.sendMessage("[**Staff Chat**] " + ev.getSender().getName() + " » " + ev.getMessage()).queue();
+    //        }
+    //    }
+    //}
+    /*@EventHandler(ignoreCancelled = true)
+    public void on(AsyncPlayerChatEvent ev) {
+        if (spartanConfig != null) {
+            String prefix = spartanConfig.getString("Chat.staff_chat_character");
+            if (prefix != null) {
+                if (ev.getMessage().startsWith(prefix) && ev.getPlayer().hasPermission("spartan.staff_chat")) {
+                    AsyncStaffChatEvent ev2 = new AsyncStaffChatEvent(ev.getPlayer(), ev.getMessage());
+                    ev2.callEvent();
+                }
+            }
+        }
+    }*/
 
     BukkitRunnable runnable = new BukkitRunnable() {
         @Override

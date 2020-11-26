@@ -11,5 +11,6 @@ public final class Components {
     }
 
     public static final TextComponent NOPERMISSION = Component.text("You don't have permission to do that!").color(NamedTextColor.DARK_RED);
+    public static final TextComponent NOCONSOLE = Component.text("This command can only be run ingame!").color(NamedTextColor.DARK_RED);
 
 }
